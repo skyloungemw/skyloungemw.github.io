@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a44">
+<title>Sky Lounge – Pay here</title>
+<meta name="description" content="Sky Lounge payment options: bank transfer and mobile money.">
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--ink:#0d1726;--mute:#4a5566;--line:#e2e6ec;--navy:#0f2a44;--sky:#7cc4ff;--ok:#16794a;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--navy);color:#fff;text-align:center;padding:calc(18px + env(safe-area-inset-top)) 16px 40px}
+h1{font-size:clamp(30px,9vw,44px);font-weight:800;letter-spacing:-.01em}
+h1 span{color:var(--sky)}
+header p{margin-top:6px;font-size:16px;color:#d6e3f0}
+
+main{max-width:560px;margin:-26px auto 0;padding:0 12px calc(24px + env(safe-area-inset-bottom))}
+h2{font-size:14px;font-weight:700;color:var(--mute);margin:18px 6px 8px}
+h2:first-child{margin-top:0;color:#d6e3f0}
+.card{background:var(--card);border-radius:16px;box-shadow:0 4px 14px rgba(15,42,68,.08);padding:14px;margin-bottom:10px}
+.top{display:flex;align-items:center;gap:12px}
+.top img{width:52px;height:52px;border-radius:12px;border:1px solid var(--line);flex:none}
+.top h3{font-size:18px;font-weight:700;line-height:1.2}
+.kind{font-size:14px;color:var(--mute)}
+.pay{margin-top:12px;display:flex;align-items:center;gap:10px;background:#f6f8fa;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px}
+.num{flex:1;font-size:clamp(21px,6.6vw,27px);font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums;word-spacing:.12em;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;line-height:1.2}
+.copy{flex:none;font:700 16px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:48px;min-width:88px;padding:0 16px;border:0;border-radius:10px;background:var(--navy);color:#fff;cursor:pointer;touch-action:manipulation}
+.copy:active{transform:scale(.96)}
+.copy.ok{background:var(--ok)}
+.copy:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.pay.long{flex-wrap:wrap;padding:12px}.pay.long .num{flex-basis:100%;font-size:clamp(20px,6.4vw,27px);word-spacing:0}.pay.long .copy{width:100%}
+@media(max-width:340px){.pay{flex-wrap:wrap;padding:10px}.num{flex-basis:100%}.copy{width:100%}}
+
+.note{margin-top:16px;background:#fff;border-radius:14px;padding:14px 16px;font-size:15px;border-left:5px solid var(--sky)}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:14px 16px 0}
+
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,140%);background:var(--ok);color:#fff;font-weight:700;font-size:16px;padding:12px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:transform .25s,opacity .25s;opacity:0;visibility:hidden;max-width:calc(100% - 32px);text-align:center}
+#toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sky <span>Lounge</span></h1>
+  <p>Tap <strong>Copy</strong>, then paste in your banking or mobile money app.</p>
+</header>
+
+<main>
+  <h2>Bank transfer</h2>
+  <div id="bank"></div>
+  <h2>Mobile money</h2>
+  <div id="mobile"></div>
+  <p class="note"><strong>After paying:</strong> show your confirmation SMS or receipt at the counter, and use your name as the payment reference.</p>
+  <footer>Please check the number matches the sign at Sky Lounge before sending money.</footer>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+  const channels=[
+    {name:"National Bank",kind:"Account number",num:"1003505557",type:"bank",logo:"nbm.png"},
+    {name:"FDH Bank",kind:"Account number",num:"1850000312287",type:"bank",logo:"fdh.png"},
+    {name:"First Capital Bank",kind:"Account number (FCB)",num:"0003703704006390",type:"bank",logo:"fcb.png"},
+    {name:"NBS Bank",kind:"Account number",num:"21303378",type:"bank",logo:"nbs.png"},
+    {name:"Airtel Money",kind:"Agent code",num:"135845",type:"mobile",logo:"airtel.png"},
+    {name:"TNM Mpamba",kind:"Agent code",num:"432014",type:"mobile",logo:"tnm.png"}
+  ];
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const group=n=>n.replace(/(\d{4})(?=\d)/g,"$1 ");
+  const card=c=>`<div class="card">
+    <div class="top"><img src="${esc(c.logo)}" alt="" width="52" height="52"><div><h3>${esc(c.name)}</h3><p class="kind">${esc(c.kind)}</p></div></div>
+    <div class="pay${c.num.length>10?" long":""}"><span class="num">${esc(c.type==="bank"?group(c.num):c.num)}</span><button class="copy" type="button" data-n="${esc(c.num)}" data-name="${esc(c.name)}" aria-label="Copy ${esc(c.name)} ${esc(c.kind)}">Copy</button></div>
+  </div>`;
+  for(const t of ["bank","mobile"]) document.getElementById(t).innerHTML=channels.filter(c=>c.type===t).map(card).join("");
+
+  const toast=document.getElementById("toast");let tt;
+  const show=msg=>{toast.textContent=msg;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove("show"),2200)};
+  // Fallback for in-app QR scanner browsers without the Clipboard API
+  const legacyCopy=t=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();return ok};
+
+  document.querySelector("main").addEventListener("click",async e=>{
+    const b=e.target.closest(".copy");if(!b)return;
+    const n=b.dataset.n;let ok=false;
+    try{await navigator.clipboard.writeText(n);ok=true}catch(err){ok=legacyCopy(n)}
+    if(ok){b.textContent="Copied ✓";b.classList.add("ok");show("Copied ✓  Now paste it in your app");if(navigator.vibrate)navigator.vibrate(30)}
+    else show("Press and hold the number to copy it");
+    setTimeout(()=>{b.textContent="Copy";b.classList.remove("ok")},2200);
+  });
+}
+</script>
+</body>
+</html>
