@@ -28,13 +28,12 @@ h2:first-child{margin-top:0;color:#d6e3f0}
 .top h3{font-size:18px;font-weight:700;line-height:1.2}
 .kind{font-size:14px;color:var(--mute)}
 .pay{margin-top:12px;display:flex;align-items:center;gap:10px;background:#f6f8fa;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px}
-.num{flex:1;font-size:clamp(21px,6.6vw,27px);font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums;word-spacing:.12em;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;line-height:1.2}
-.copy{flex:none;font:700 16px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:48px;min-width:88px;padding:0 16px;border:0;border-radius:10px;background:var(--navy);color:#fff;cursor:pointer;touch-action:manipulation}
+.num{flex:1;font-size:clamp(20px,6.2vw,26px);font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums;user-select:all;-webkit-user-select:all;line-height:1.25}
+.copy{flex:none;align-self:center;width:88px;font:700 16px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:48px;min-width:88px;padding:0 16px;border:0;border-radius:10px;background:var(--navy);color:#fff;cursor:pointer;touch-action:manipulation}
 .copy:active{transform:scale(.96)}
 .copy.ok{background:var(--ok)}
 .copy:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-.pay.long{flex-wrap:wrap;padding:12px}.pay.long .num{flex-basis:100%;font-size:clamp(20px,6.4vw,27px);word-spacing:0}.pay.long .copy{width:100%}
-@media(max-width:340px){.pay{flex-wrap:wrap;padding:10px}.num{flex-basis:100%}.copy{width:100%}}
+.num .g{display:inline-block;white-space:nowrap;margin-right:.3em}.num .g:last-child{margin-right:0}
 
 .note{margin-top:16px;background:#fff;border-radius:14px;padding:14px 16px;font-size:15px;border-left:5px solid var(--sky)}
 footer{text-align:center;color:var(--mute);font-size:13px;padding:14px 16px 0}
@@ -70,10 +69,10 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:14px 16px 0}
     {name:"TNM Mpamba",kind:"Agent code",num:"432014",type:"mobile",logo:"tnm.png"}
   ];
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const group=n=>n.replace(/(\d{4})(?=\d)/g,"$1 ");
+  const groups=n=>n.match(/.{1,4}/g).map(g=>`<span class="g">${esc(g)}</span>`).join("");
   const card=c=>`<div class="card">
     <div class="top"><img src="${esc(c.logo)}" alt="" width="52" height="52"><div><h3>${esc(c.name)}</h3><p class="kind">${esc(c.kind)}</p></div></div>
-    <div class="pay${c.num.length>10?" long":""}"><span class="num">${esc(c.type==="bank"?group(c.num):c.num)}</span><button class="copy" type="button" data-n="${esc(c.num)}" data-name="${esc(c.name)}" aria-label="Copy ${esc(c.name)} ${esc(c.kind)}">Copy</button></div>
+    <div class="pay"><span class="num">${c.type==="bank"?groups(c.num):esc(c.num)}</span><button class="copy" type="button" data-n="${esc(c.num)}" data-name="${esc(c.name)}" aria-label="Copy ${esc(c.name)} ${esc(c.kind)}">Copy</button></div>
   </div>`;
   for(const t of ["bank","mobile"]) document.getElementById(t).innerHTML=channels.filter(c=>c.type===t).map(card).join("");
 
