@@ -27,13 +27,13 @@ h2:first-child{margin-top:0}
 .top img{width:52px;height:52px;border-radius:12px;border:1px solid var(--line);flex:none}
 .top h3{font-size:18px;font-weight:700;line-height:1.2}
 .kind{font-size:14px;color:var(--mute)}
-.pay{margin-top:12px;display:flex;align-items:center;gap:10px;background:#f6f8fa;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px}
+.pay{margin-top:12px;display:flex;align-items:center;gap:10px;background:#f6f8fa;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 12px}
 .num{flex:1;font-size:clamp(20px,6.2vw,26px);font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums;user-select:all;-webkit-user-select:all;line-height:1.25}
-.copy{flex:none;align-self:center;width:88px;font:700 16px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:48px;min-width:88px;padding:0 16px;border:0;border-radius:10px;background:var(--navy);color:#fff;cursor:pointer;touch-action:manipulation}
+.copy{flex:none;align-self:center;width:76px;font:700 16px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:48px;min-width:76px;padding:0 10px;border:0;border-radius:10px;background:var(--navy);color:#fff;cursor:pointer;touch-action:manipulation}
 .copy:active{transform:scale(.96)}
 .copy.ok{background:var(--ok)}
 .copy:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-.num .g{display:inline-block;white-space:nowrap;margin-right:.3em}.num .g:last-child{margin-right:0}
+.num{white-space:nowrap}.num.long{font-size:min(26px,5.4vw);letter-spacing:0}.num.xl{font-size:min(26px,4.9vw);letter-spacing:-.01em}
 
 .note{margin-top:16px;background:#fff;border-radius:14px;padding:14px 16px;font-size:15px;border-left:5px solid var(--sky)}
 footer{text-align:center;color:var(--mute);font-size:13px;padding:14px 16px 0}
@@ -69,10 +69,9 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:14px 16px 0}
     {name:"TNM Mpamba",kind:"Agent code",num:"432014",type:"mobile",logo:"tnm.png"}
   ];
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const groups=n=>n.match(/.{1,4}/g).map(g=>`<span class="g">${esc(g)}</span>`).join("");
   const card=c=>`<div class="card">
     <div class="top"><img src="${esc(c.logo)}" alt="" width="52" height="52"><div><h3>${esc(c.name)}</h3><p class="kind">${esc(c.kind)}</p></div></div>
-    <div class="pay"><span class="num">${c.type==="bank"?groups(c.num):esc(c.num)}</span><button class="copy" type="button" data-n="${esc(c.num)}" data-name="${esc(c.name)}" aria-label="Copy ${esc(c.name)} ${esc(c.kind)}">Copy</button></div>
+    <div class="pay"><span class="num${c.num.length>14?" xl":c.num.length>12?" long":""}">${esc(c.num)}</span><button class="copy" type="button" data-n="${esc(c.num)}" data-name="${esc(c.name)}" aria-label="Copy ${esc(c.name)} ${esc(c.kind)}">Copy</button></div>
   </div>`;
   for(const t of ["bank","mobile"]) document.getElementById(t).innerHTML=channels.filter(c=>c.type===t).map(card).join("");
 
